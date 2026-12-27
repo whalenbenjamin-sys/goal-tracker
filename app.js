@@ -1,6 +1,7 @@
 // App controller: state, routing, events.
 import * as api from "./data.js";
 import * as V from "./views.js";
+import * as C from "./community.js";
 import { etDate, PRESETS, LISTS, ladderAmount } from "./lib.js";
 
 const S = { view: "boot", ptab: "ov", pid: null, chart: "this", btab: "stats", brg: "all", bfp: "all", bfr: "all", blim: 20, bopen: 0, csv: "", csvMsg: "",
@@ -15,10 +16,15 @@ function render(keepScroll) {
   if (S.view === "boot") h = '<div class="spin">Loading...</div>';
   else if (S.view === "auth") h = V.auth(S);
   else if (S.view === "onboard") h = V.onboard(D, S);
-  else h = { dash: V.dash, player: V.player, bets: V.bets, alerts: V.alerts, settings: V.settings, add: V.addPlayer }[S.view](D, S) + V.nav(S, D);
+  else h = { dash: V.dash, player: V.player, bets: V.bets, alerts: V.alerts, settings: V.settings, add: V.addPlayer, community: C.view }[S.view](D, S) + navX();
   app.innerHTML = h + (S.toast ? '<div role="alert" style="position:fixed;bottom:84px;left:12px;right:12px;max-width:480px;margin:0 auto;background:var(--db);color:var(--d);padding:10px 12px;border-radius:10px;z-index:40;font-size:13px">' + esc(S.toast) + "</div>" : "");
   if (keepScroll) window.scrollTo(0, y);
 }
+function navX() {
+  const b = '<button data-a="go" data-v="community" class="' + (S.view === "community" ? "a" : "") + '"><i class="ti ti-users" aria-hidden="true"></i>Community</button>';
+  return V.nav(S, D).replace('<button data-a="go" data-v="alerts"', b + '<button data-a="go" data-v="alerts"');
+}
+const cx = () => ({ render, run, toast, D, S, reload: async () => { D = await api.loadAll(); } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let toastT;
 function toast(msg) { S.toast = msg; render(true); clearTimeout(toastT); toastT = setTimeout(() => { S.toast = ""; render(true); }, 4500); }
@@ -60,6 +66,7 @@ app.addEventListener("click", (e) => {
 app.addEventListener("change", (e) => {
   const t = e.target;
   if (t.matches('input[type=checkbox][data-a]')) return act(t.dataset.a, t.dataset.v, t);
+  if (t.dataset.cm) return C.change(t.dataset.cm, t.value, cx());
   if (t.dataset.bet) return run(() => setBet(+t.dataset.bet, t.value));
   if (t.dataset.set) return run(() => setField(t.dataset.set, t.value));
   if (t.dataset.p) return run(() => { const v = t.type === "number" ? +t.value : t.value; return api.updateProfile({ [t.dataset.p]: v }); });
@@ -116,7 +123,7 @@ async function setField(f, raw) {
 async function act(a, v, el) {
   S.err = "";
   switch (a) {
-    case "go": S.view = v; S.confirmRm = false; S.addp = null; if (v === "dash") reload(); return render();
+    case "go": S.view = v; S.confirmRm = false; S.addp = null; if (v === "dash") reload(); if (v === "community") { C.C.gid = null; C.C.form = null; run(() => C.load()); } return render();
     case "open": S.pid = +v; S.view = "player"; S.ptab = "ov"; S.chart = "this"; S.confirmRm = false; S.err = ""; return render();
     case "add": S.view = "add"; S.addp = { q: "", results: null, picked: null, mode: "bet", trigger: 0, choice: "fresh", err: "", busy: false }; return render();
     case "lists": startOnboard(true); return render();
@@ -184,6 +191,7 @@ async function act(a, v, el) {
     case "adchoice": S.addp.choice = v; return render(true);
     case "adreset": S.addp.picked = null; return render(true);
     case "adgo": return adGo();
+    default: if (a.startsWith("cm")) return C.act(a, v, el, cx());
   }
 }
 
