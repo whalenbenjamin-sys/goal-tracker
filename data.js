@@ -1,3 +1,5 @@
+
+export const client = () => sb;
 // Data layer. One shape for the app, two back ends: Supabase (live) and an in-memory demo (?demo=1).
 import { etDate, seasonStart, runsOf, cycleState, ladderAmount } from "./lib.js";
 
