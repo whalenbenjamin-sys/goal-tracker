@@ -2,6 +2,7 @@
 import * as api from "./data.js";
 import * as V from "./views.js";
 import * as C from "./community.js";
+import * as PU from "./push.js";
 import { etDate, PRESETS, LISTS, ladderAmount } from "./lib.js";
 
 const S = { view: "boot", ptab: "ov", pid: null, chart: "this", btab: "stats", brg: "all", bfp: "all", bfr: "all", blim: 20, bopen: 0, csv: "", csvMsg: "",
@@ -159,7 +160,7 @@ async function act(a, v, el) {
     case "astart": { const x = D.alerts.find((q) => q.id === +v); return run(async () => { await api.updatePlayer(x.pid, { auto_bet: true, bailed: false }); await api.alertDone(x.id, "Moved to Betting now"); }); }
     case "aclear": { const x = D.alerts.find((q) => q.id === +v); return run(async () => { await api.setInjured(x.pid, false); await api.alertDone(x.id, "Injury cleared. Bets resume"); }); }
     case "aopen": { const x = D.alerts.find((q) => q.id === +v); api.markRead([x.id]); S.pid = x.pid; S.view = "player"; S.ptab = "ov"; return render(); }
-    case "push": return run(() => api.updateProfile({ push_on: !D.profile.push_on }));
+    case "push": return PU.toggle(cx());
     case "ios": S.ios = !S.ios; return render(true);
     case "ch": { const [k, i] = v.split(":"), ap = JSON.parse(JSON.stringify(D.profile.alert_prefs || {})); ap[k] = ap[k] || [true, false]; ap[k][+i] = !ap[k][+i]; return run(() => api.updateProfile({ alert_prefs: ap })); }
     case "qh": return run(() => api.updateProfile({ quiet_on: !D.profile.quiet_on }));
