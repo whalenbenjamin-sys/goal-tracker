@@ -30,7 +30,7 @@ h1{font-size:22px;font-weight:500;margin:0 0 6px}h2{font-size:15px;font-weight:5
 .cd.mx{border:1.5px solid var(--fd)}.cd.inj{border:1.5px solid var(--fd)}
 .cd .nm{font-size:14px;font-weight:500;cursor:pointer}
 .av{width:32px;height:32px;border-radius:50%;background:var(--ab);color:var(--a);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex:none;cursor:pointer}
-.bx{width:7ch;text-align:center;font-size:15px;font-weight:500;padding:3px 6px;min-height:0;border:.5px solid var(--bd2);border-radius:8px;-moz-appearance:textfield}
+.bx{background:var(--s1);width:7ch;text-align:center;font-size:15px;font-weight:500;padding:3px 6px;min-height:0;border:.5px solid var(--bd2);border-radius:8px;-moz-appearance:textfield}
 .bx::-webkit-outer-spin-button,.bx::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .dots{display:flex;gap:3px;justify-content:flex-end}.dots span{width:8px;height:8px;border-radius:50%;box-sizing:border-box}
 .goal{background:var(--fok)}.miss{border:1.5px solid var(--mu)}
