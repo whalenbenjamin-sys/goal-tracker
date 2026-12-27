@@ -68,3 +68,6 @@ td{padding:6px 0;border-top:.5px solid var(--bd);text-align:right}th:first-child
 .spin{display:flex;justify-content:center;padding:40px;color:var(--tx2)}
 .big{min-height:44px;width:100%;margin-bottom:8px}
 @media(min-width:900px){#app{max-width:880px;padding-left:150px}.nav{left:0;right:auto;top:0;bottom:0;width:130px;flex-direction:column;justify-content:flex-start;border-top:none;border-right:.5px solid var(--bd);padding-top:20px}.nav button{max-width:none;flex:none;flex-direction:row;gap:8px;padding:9px 14px;justify-content:flex-start;font-size:13px}.cards{grid-template-columns:1fr 1fr}}
+/* keep content clear of the iPhone status bar / notch */
+#app{padding-top:calc(14px + env(safe-area-inset-top))}
+body:before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:30}
