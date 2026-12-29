@@ -1,7 +1,11 @@
 // Community: private groups with invite codes, a shared feed, compare grid, message board, opt-in leaderboard.
 // Dollar amounts and bankroll are never shared. What each member shares is controlled by their sharing level.
 import * as api from "./data.js";
-import { E, dshort } from "./lib.js";
+import { E, dshort, LISTS } from "./lib.js";
+
+const TR = {}; LISTS.forEach((l, i) => l.players.forEach((p) => { if (p[2] && !(p[2] in TR)) TR[p[2]] = i; TR[p[0]] = TR[p[0]] ?? i; }));
+const trank = (r) => TR[+r.player_id] ?? TR[r.player_name] ?? 99;
+const byTier = (a, b) => trank(a) - trank(b) || (b.level || 0) - (a.level || 0) || String(a.player_name).localeCompare(b.player_name);
 
 const ic = (n) => '<i class="ti ti-' + n + '" aria-hidden="true"></i>';
 const tg = (a, v, on) => '<div class="tg' + (on ? " on" : "") + '" data-a="' + a + '" data-v="' + E(v) + '" role="switch" aria-checked="' + !!on + '"></div>';
@@ -79,7 +83,7 @@ function lbBox() {
 }
 function feedTab(D) {
   const own = new Set(D.roster.map((p) => +p.player_id));
-  const by = {}; C.feed.forEach((r) => (by[r.user_id] = by[r.user_id] || { nick: r.nick, share: r.share, rows: [] }).rows.push(r));
+  const by = {}; C.feed.slice().sort(byTier).forEach((r) => (by[r.user_id] = by[r.user_id] || { nick: r.nick, share: r.share, rows: [] }).rows.push(r));
   let h = lbBox();
   const ids = Object.keys(by);
   if (!ids.length) h += '<div class="box center mt" style="padding:16px">Nobody has shared players yet. Share the invite code from the Group tab.</div>';
@@ -94,8 +98,8 @@ function feedTab(D) {
 }
 function compareTab(D) {
   const ms = C.mem.filter((m) => m.share !== "none");
-  const pl = {}; C.feed.forEach((r) => { pl[r.player_id] = pl[r.player_id] || { name: r.player_name, by: {} }; pl[r.player_id].by[r.user_id] = r; });
-  const rows = Object.values(pl).sort((a, b) => Object.keys(b.by).length - Object.keys(a.by).length || a.name.localeCompare(b.name));
+  const pl = {}; C.feed.forEach((r) => { pl[r.player_id] = pl[r.player_id] || { id: +r.player_id, name: r.player_name, by: {} }; pl[r.player_id].by[r.user_id] = r; });
+  const rows = Object.values(pl).sort((a, b) => Object.keys(b.by).length - Object.keys(a.by).length || (TR[a.id] ?? TR[a.name] ?? 99) - (TR[b.id] ?? TR[b.name] ?? 99) || a.name.localeCompare(b.name));
   if (!rows.length) return '<div class="box center mt" style="padding:16px">Nothing to compare yet.</div>';
   const cell = (r) => { if (!r) return '<span class="mt">-</span>'; const md = MODE[r.mode]; return md ? P(md[0], md[1].slice(0, 1)) : '<span style="color:var(--fok)">' + ic("point-filled") + "</span>"; };
   return '<div class="box" style="overflow-x:auto"><table><tr><th>Player</th>' + ms.map((m) => "<th>" + E(m.nick) + "</th>").join("") + "</tr>" +
