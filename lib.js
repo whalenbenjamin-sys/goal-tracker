@@ -80,13 +80,13 @@ export const PRESETS = {
 };
 
 export const LISTS = [
-  { id: "smash", name: "Smash Bros", note: "Betting from gap 0", mode: "bet", trigger: 0, alert: null,
+  { id: "smash", name: "Smash Bros", note: "Bets from gap 0, $10 base", mode: "bet", trigger: 0, base: 10, alert: null,
     players: [["Leon Draisaitl", "", 8477934], ["Cutter Gauthier", "", 8483445]] },
-  { id: "t1", name: "Tier 1", note: "Betting from gap 2", mode: "bet", trigger: 2, alert: null,
+  { id: "t1", name: "Tier 1", note: "Bets from gap 0, $5 base", mode: "bet", trigger: 0, base: 5, alert: null,
     players: [["Kyle Connor", "", 8478398], ["Connor McDavid", "", 8478402], ["Tage Thompson", "", 8479420], ["Kirill Kaprizov", "", 8478864], ["Nathan MacKinnon", "", 8477492]] },
-  { id: "t2", name: "Tier 2", note: "Betting from gap 2", mode: "bet", trigger: 2, alert: null,
+  { id: "t2", name: "Tier 2", note: "Bets from gap 3, $5 base", mode: "bet", trigger: 3, base: 5, alert: null,
     players: [["Brandon Hagel", "", 8479542], ["Jason Robertson", "", 8480027], ["Wyatt Johnston", "", 8482740], ["Matt Boldy", "", 8481557], ["Macklin Celebrini", "", 8484801], ["Sebastian Aho", "", 8478427], ["Jack Hughes", "", 8481559]] },
-  { id: "t3", name: "Tier 3", note: "Betting from gap 2", mode: "bet", trigger: 2, alert: null,
+  { id: "t3", name: "Tier 3", note: "Bets from gap 4, $5 base", mode: "bet", trigger: 4, base: 5, alert: null,
     players: [["Artturi Lehkonen", "", 8477476], ["Auston Matthews", "", 8479318], ["Alex Tuch", "", 8477949], ["Sam Reinhart", "", 8477933], ["Tim Stützle", "", 8482116], ["Jake Guentzel", "", 8477404]] },
   { id: "t4", name: "Tier 4", note: "Watching, alert at gap 7", mode: "watch", trigger: 7, alert: 7,
     players: [["Jimmy Snuggerud", "", 8483516], ["Adrian Kempe", "", 8477960], ["Nikita Kucherov", "", 8476453], ["Beckett Sennecke", "", 8484762], ["Artemi Panarin", "", 8478550], ["Mikko Rantanen", "", 8478420], ["Steven Stamkos", "", 8474564], ["Brady Tkachuk", "", 8480801], ["Alex DeBrincat", "", 8479337], ["Nick Suzuki", "", 8480018], ["Andrei Svechnikov", "", 8480830], ["Logan Cooley", "", 8483431], ["Filip Forsberg", "", 8476887], ["Bo Horvat", "", 8477500], ["Jack Quinn", "", 8482097], ["Alex Laferriere", "", 8482155], ["Nico Hischier", "", 8480002], ["Timo Meier", "", 8478414], ["Cole Caufield", "", 8481540], ["David Pastrnak", "", 8477956], ["Lucas Raymond", "", 8482078], ["Jack Eichel", "", 8478403], ["Will Smith", "", 8484227], ["Martin Necas", "", 8480039], ["Mark Stone", "", 8475913], ["Boone Jenner", "", 8476432], ["Vasily Podkolzin", "", 8481617]] },
