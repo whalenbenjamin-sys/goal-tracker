@@ -56,19 +56,40 @@ function card(p, d, now, S) {
   else if (p.bailed) pills = P("nu", "Bailed · re-arms after a goal");
   else if (p.alert_gap) pills = d.gap >= p.alert_gap ? P("wn", "Alert: gap " + d.gap) : P("nu", "Alert at gap " + p.alert_gap);
   if (d.tonight && d.tonight.skipped) pills += " " + P("nu", "Skipped tonight");
-  let boxH = "";
+  const t = d.tonight, ol = (p.odds_lines || []).slice().sort((a, b) => b.price - a.price), pid = p.player_id;
+  const started = !!(t && locked(t, now)), placed = !!(t && t.odds_locked);
+  const pick = t && S.od && S.od[pid] && S.od[pid].bet === t.id ? S.od[pid] : null;
+  const fo = (n) => (n > 0 ? "+" : "") + n;
+  let boxH = "", bks = "", btn = "", lockPill = "", toWin = "";
   if (d.sec === "bet") {
-    const editable = !d.tonight || !locked(d.tonight, now);
+    const editable = !d.tonight || (!locked(d.tonight, now) && !placed);
     const val = d.tonight ? d.tonight.amount : p.override_bet ?? d.auto;
-    boxH = '<input class="bx" inputmode="numeric" maxlength="5" data-bet="' + p.player_id + '" value="' + val + '"' + (editable ? "" : " disabled") + ' aria-label="Bet amount for ' + E(p.name) + '">' +
-      '<div class="mt" style="text-align:right;margin:2px 0 4px">' + (p.override_bet != null && !d.tonight ? "manual" : "auto") + "</div>";
+    boxH = '<div><input class="bx" inputmode="numeric" maxlength="5" data-bet="' + pid + '" value="' + val + '"' + (editable ? "" : " disabled") + ' aria-label="Bet amount for ' + E(p.name) + '"><div class="lb">' + (placed ? "locked" : p.override_bet != null && !d.tonight ? "manual" : "auto") + "</div></div>";
+    if (t) {
+      let ov, lab;
+      if (placed) { ov = t.odds; lab = t.odds_edited ? "edited" : "odds"; }
+      else if (pick) { ov = pick.price; lab = pick.edited ? "edited" : pick.book; }
+      else if (!started && ol.length) { ov = ol[0].price; lab = "best"; }
+      else { ov = t.odds; lab = "plan"; }
+      boxH += '<div><input class="bx' + (lab === "edited" ? " ed" : "") + '" inputmode="numeric" maxlength="5" data-odds="' + pid + '" value="' + fo(ov) + '"' + (placed ? " disabled" : "") + ' aria-label="Odds for ' + E(p.name) + '"><div class="lb">' + lab + "</div></div>";
+      const amt = +t.amount;
+      if (!t.skipped) toWin = '<span class="tw">to win $' + (Math.round(profitFor(amt, placed ? t.odds : ov) * 100) / 100).toFixed(2) + "</span>";
+      if (placed) lockPill = ' <span class="pill ok" aria-label="Odds locked">' + ic("lock") + "</span>";
+      if (!started && !placed && ol.length) {
+        const sel = pick ? (pick.edited ? "" : pick.book) : ol[0].book;
+        bks = '<div class="bks" role="group" aria-label="Book">' + ol.map((o) => '<button class="bk" aria-pressed="' + (o.book === sel) + '" data-a="obk" data-v="' + pid + ":" + o.book + ":" + o.price + '">' + o.book + " " + fo(o.price) + "</button>").join("") + "</div>";
+      }
+      if (!t.skipped) btn = placed ? (started ? "" : '<button class="bt e" data-a="bunplace" data-v="' + pid + '">Edit</button>') : started ? '<button class="bt" data-a="bplace" data-v="' + pid + '">Lock real odds</button>' : '<button class="bt p" data-a="bplace" data-v="' + pid + '">Bet placed</button>';
+      if (started && !placed && !t.skipped) pills += " " + P("wn", "not locked");
+    }
   }
-  return '<div class="cd' + (d.maxed ? " mx" : "") + (d.inj ? " inj" : "") + '" data-pid="' + p.player_id + '">' +
-    '<div class="row"><div class="row" style="justify-content:flex-start;gap:8px"><div class="av" data-a="open" data-v="' + p.player_id + '">' + initials(p.name) + '</div><div><span class="nm" data-a="open" data-v="' + p.player_id + '">' + E(p.name) + ' </span><span class="mt">' + E(p.team) + '</span></div></div><span class="grip" data-grip="' + p.player_id + '" aria-label="Drag to reorder">' + ic("grip-vertical") + "</span></div>" +
-    '<div class="row" style="margin-top:6px;align-items:flex-start"><div><div class="mt">' + E(gameTxt(p, g)) + '</div><div style="margin-top:4px">' + pills + '</div></div><div style="text-align:right">' + boxH + dots(d.l8) + "</div></div>" +
+  return '<div class="cd' + (d.maxed ? " mx" : "") + (d.inj ? " inj" : "") + '" data-pid="' + pid + '">' +
+    '<div class="row"><div class="row" style="justify-content:flex-start;gap:8px"><div class="av" data-a="open" data-v="' + pid + '">' + initials(p.name) + '</div><div><span class="nm" data-a="open" data-v="' + pid + '">' + E(p.name) + ' </span><span class="mt">' + E(p.team) + '</span></div></div><span class="grip" data-grip="' + pid + '" aria-label="Drag to reorder">' + ic("grip-vertical") + "</span></div>" +
+    '<div class="row" style="margin-top:6px"><div class="mt">' + E(gameTxt(p, g)) + '</div><div class="bxs">' + boxH + "</div></div>" +
+    '<div class="row" style="margin-top:6px"><div>' + pills + lockPill + "</div>" + toWin + dots(d.l8) + "</div>" + bks +
     (d.maxed ? '<div class="light"><i></i>Max bet reached · auto-escalation paused</div>' : "") +
-    (d.inj ? '<div class="mt" style="margin-top:6px;color:var(--d)">' + (g ? "Plays today. " : "") + 'Injured players can be added to the lineup late. Check the lineup before puck drop. <button class="link" data-a="clear" data-v="' + p.player_id + '">Cleared to play</button></div>' : "") +
-    '<div class="mt" style="margin-top:6px">' + d.gl + "-" + d.gp + " · " + d.pct + "% · gap " + d.gap + " · max " + d.mx + "</div></div>";
+    (d.inj ? '<div class="mt" style="margin-top:6px;color:var(--d)">' + (g ? "Plays today. " : "") + 'Injured players can be added to the lineup late. Check the lineup before puck drop. <button class="link" data-a="clear" data-v="' + pid + '">Cleared to play</button></div>' : "") +
+    '<div class="row mt" style="margin-top:6px"><span>' + d.gl + "-" + d.gp + " · " + d.pct + "% · gap " + d.gap + " · max " + d.mx + "</span>" + btn + "</div></div>";
 }
 export function dash(D, S) {
   const { today, d } = deriveAll(D), now = Date.now(), un = D.alerts.filter((a) => !a.read).length;
