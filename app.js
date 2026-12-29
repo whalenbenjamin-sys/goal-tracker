@@ -3,6 +3,7 @@ import * as api from "./data.js";
 import * as V from "./views.js";
 import * as C from "./community.js";
 import * as PU from "./push.js";
+import * as X from "./dashx.js";
 import { etDate, PRESETS, LISTS, ladderAmount } from "./lib.js";
 
 const S = { view: "boot", ptab: "ov", pid: null, chart: "this", btab: "stats", brg: "all", bfp: "all", bfr: "all", blim: 20, bopen: 0, csv: "", csvMsg: "",
@@ -13,12 +14,16 @@ const $ = (id) => document.getElementById(id);
 
 function render(keepScroll) {
   const y = window.scrollY;
+  const keep = {};
+  ["cmname", "cmcode", "cmnick", "cmshare", "cmmsg"].forEach((id) => { const e = $(id); if (e) keep[id] = e.value; });
   let h;
   if (S.view === "boot") h = '<div class="spin">Loading...</div>';
   else if (S.view === "auth") h = V.auth(S);
   else if (S.view === "onboard") h = V.onboard(D, S);
-  else h = { dash: V.dash, player: V.player, bets: V.bets, alerts: V.alerts, settings: V.settings, add: V.addPlayer, community: C.view }[S.view](D, S) + navX();
+  else h = { dash: (d, s) => V.dash(X.sortedD(d), s), player: V.player, bets: V.bets, alerts: V.alerts, settings: V.settings, add: V.addPlayer, community: C.view }[S.view](D, S) + navX();
   app.innerHTML = h + (S.toast ? '<div role="alert" style="position:fixed;bottom:84px;left:12px;right:12px;max-width:480px;margin:0 auto;background:var(--db);color:var(--d);padding:10px 12px;border-radius:10px;z-index:40;font-size:13px">' + esc(S.toast) + "</div>" : "");
+  for (const id in keep) { const e = $(id); if (e) e.value = keep[id]; }
+  if (S.view === "dash" && D) X.decorate(app, D);
   if (keepScroll) window.scrollTo(0, y);
 }
 function navX() {
@@ -176,7 +181,7 @@ async function act(a, v, el) {
     case "obnext": S.ob.step = v; return render();
     case "preset": S.ob.preset = v; if (PRESETS[v]) S.ob.rules = { ...PRESETS[v] }; return render();
     case "obrules": return run(async () => { const r = S.ob.rules; r.base_bet = Math.max(1, r.base_bet || 5); r.max_bet = Math.max(r.base_bet, r.max_bet || 160); r.bail_after = Math.max(1, Math.min(12, r.bail_after || 5)); await api.updateProfile({ default_base: r.base_bet, default_mult: r.mult, default_max: r.max_bet, default_bail: r.bail_after, default_odds: r.odds || 120 }); S.ob.step = "players"; }, false);
-    case "oblist": { const l = LISTS.find((x) => x.id === v); l.players.forEach((pl) => { if (!S.ob.sel.some((s) => s.name === pl[0])) S.ob.sel.push({ name: pl[0], hint: pl[1], mode: l.mode, trigger: l.mode === "watch" ? l.alert : l.trigger }); }); return render(true); }
+    case "oblist": { const l = LISTS.find((x) => x.id === v); l.players.forEach((pl) => { if (!S.ob.sel.some((s) => s.name === pl[0])) S.ob.sel.push({ name: pl[0], hint: pl[1], id: pl[2], mode: l.mode, trigger: l.mode === "watch" ? l.alert : l.trigger }); }); return render(true); }
     case "obpick": { const r = S.ob.results.find((x) => x.id === +v); if (!S.ob.sel.some((s) => s.id === r.id || s.name === r.name)) S.ob.sel.push({ id: r.id, name: r.name, team: r.team, mode: "bet", trigger: 0 }); S.ob.q = ""; S.ob.results = null; return render(true); }
     case "obdel": S.ob.sel.splice(+v, 1); return render(true);
     case "obmode": { const [i, m] = v.split(":"), x = S.ob.sel[+i]; x.mode = m; x.trigger = m === "watch" ? 7 : 0; return render(true); }
@@ -239,6 +244,7 @@ async function adGo() {
   try {
     const settings = { base_bet: pf.default_base, mult: +pf.default_mult, max_bet: pf.default_max, bail_after: pf.default_bail, odds: pf.default_odds, auto_bet: a.mode === "bet", trigger_gap: a.mode === "bet" ? a.trigger : 0, alert_gap: a.mode === "watch" ? a.trigger : null };
     await api.addPlayer(x.id, settings, a.choice);
+    D = await api.loadAll();
     S.view = "dash"; S.addp = null; render();
   } catch (e) { a.busy = false; a.err = e.message; render(true); }
 }
