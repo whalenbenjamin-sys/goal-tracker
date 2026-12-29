@@ -73,6 +73,7 @@ app.addEventListener("change", (e) => {
   const t = e.target;
   if (t.matches('input[type=checkbox][data-a]')) return act(t.dataset.a, t.dataset.v, t);
   if (t.dataset.cm) return C.change(t.dataset.cm, t.value, cx());
+  if (t.dataset.odds) return setOddsInput(+t.dataset.odds, t.value);
   if (t.dataset.bet) return run(() => setBet(+t.dataset.bet, t.value));
   if (t.dataset.set) return run(() => setField(t.dataset.set, t.value));
   if (t.dataset.p) return run(() => { const v = t.type === "number" ? +t.value : t.value; return api.updateProfile({ [t.dataset.p]: v }); });
@@ -112,6 +113,32 @@ app.addEventListener("pointerdown", (e) => {
   g.addEventListener("pointermove", move); g.addEventListener("pointerup", up, { once: true }); g.addEventListener("pointercancel", up, { once: true });
 });
 
+function oddsCtx(pid) {
+  const p = D.roster.find((x) => x.player_id === pid), t = p.bets.find((b) => b.date === etDate(0) && b.result === "P" && !b.skipped) || null;
+  const ol = (p.odds_lines || []).slice().sort((x, y) => y.price - x.price);
+  return { p, t, ol };
+}
+function setOddsInput(pid, raw) {
+  const { t, ol } = oddsCtx(pid); if (!t) return;
+  const v = parseInt(String(raw).replace(/[^0-9-]/g, ""), 10);
+  if (!v || Math.abs(v) < 100) { toast("Enter American odds, like +135."); return; }
+  S.od = S.od || {};
+  const cur = S.od[pid], base = cur && cur.bet === t.id ? cur : { book: ol[0] ? ol[0].book : null, price: ol[0] ? ol[0].price : t.odds };
+  S.od[pid] = { bet: t.id, book: base.book, price: v, edited: v !== base.price || base.edited };
+  render(true);
+}
+async function placeIt(pid) {
+  const { t, ol } = oddsCtx(pid); if (!t) return;
+  const inp = document.querySelector('[data-odds="' + pid + '"]'), amt = document.querySelector('[data-bet="' + pid + '"]');
+  const odds = parseInt(inp.value.replace(/[^0-9-]/g, ""), 10);
+  if (!odds || Math.abs(odds) < 100) return toast("Enter American odds, like +135.");
+  const cur = S.od && S.od[pid] && S.od[pid].bet === t.id ? S.od[pid] : null;
+  const a = Math.round(+String(amt.value).replace(/[^0-9.]/g, ""));
+  if (!V.locked(t) && a >= 1 && a !== t.amount) await api.setBetAmount(pid, t.id, a);
+  const book = cur ? cur.book : ol[0] ? ol[0].book : null, edited = cur ? cur.edited : false;
+  await api.placeBet(pid, t.id, odds, book, edited);
+  if (S.od) delete S.od[pid];
+}
 async function setBet(pid, raw) {
   const v = Math.round(+String(raw).replace(/[^0-9.]/g, ""));
   const p = D.roster.find((x) => x.player_id === pid), d = V.derive(p, etDate(0), D.games);
@@ -139,6 +166,9 @@ async function act(a, v, el) {
     case "chart": S.chart = v; return render(true);
     case "auto": { const p = D.roster.find((x) => x.player_id === +v); return run(() => api.updatePlayer(+v, { auto_bet: !p.auto_bet, bailed: false })); }
     case "inj": { const p = D.roster.find((x) => x.player_id === +v); return run(() => api.setInjured(+v, !p.notes.some((n) => n.type === "Injury" && n.active))); }
+    case "obk": { const [pid, book, price] = v.split(":"), { t } = oddsCtx(+pid); S.od = S.od || {}; if (t) S.od[+pid] = { bet: t.id, book, price: +price, edited: false }; return render(true); }
+    case "bplace": return run(() => placeIt(+v));
+    case "bunplace": { const { t } = oddsCtx(+v); return run(() => api.unplaceBet(+v, t.id)); }
     case "step": { const p = D.roster.find((x) => x.player_id === S.pid), f = el.dataset.f, lim = f === "bail_after" ? [1, 12] : [0, 30]; return run(() => api.updatePlayer(S.pid, { [f]: Math.max(lim[0], Math.min(lim[1], p[f] + +v)) })); }
     case "addnote": { const body = $("ntx").value.trim(); if (!body) { S.err = "Write a note first."; return render(true); } return run(() => api.addNote(S.pid, { type: $("nty").value, body, active: $("nac").checked })); }
     case "noteact": return run(() => api.setNote(S.pid, +v, { active: el.checked }));
