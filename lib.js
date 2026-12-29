@@ -80,10 +80,20 @@ export const PRESETS = {
 };
 
 export const LISTS = [
-  { id: "smash", name: "This season's Smash Bros", note: "Betting from gap 0", mode: "bet", trigger: 0, alert: null,
-    players: [["Leon Draisaitl"], ["Cutter Gauthier"], ["Connor McDavid"], ["Kirill Kaprizov"], ["Kyle Connor"]] },
-  { id: "tier2", name: "Tier 2", note: "Betting from gap 2", mode: "bet", trigger: 2, alert: null,
-    players: [["Tage Thompson"], ["Artturi Lehkonen"], ["Tim Stützle"], ["Jimmy Snuggerud"], ["Sebastian Aho", "F"]] },
+  { id: "smash", name: "Smash Bros", note: "Betting from gap 0", mode: "bet", trigger: 0, alert: null,
+    players: [["Leon Draisaitl", "", 8477934], ["Cutter Gauthier", "", 8483445]] },
+  { id: "t1", name: "Tier 1", note: "Betting from gap 2", mode: "bet", trigger: 2, alert: null,
+    players: [["Kyle Connor", "", 8478398], ["Connor McDavid", "", 8478402], ["Tage Thompson", "", 8479420], ["Kirill Kaprizov", "", 8478864], ["Nathan MacKinnon", "", 8477492]] },
+  { id: "t2", name: "Tier 2", note: "Betting from gap 2", mode: "bet", trigger: 2, alert: null,
+    players: [["Brandon Hagel", "", 8479542], ["Jason Robertson", "", 8480027], ["Wyatt Johnston", "", 8482740], ["Matt Boldy", "", 8481557], ["Macklin Celebrini", "", 8484801], ["Sebastian Aho", "", 8478427], ["Jack Hughes", "", 8481559]] },
+  { id: "t3", name: "Tier 3", note: "Betting from gap 2", mode: "bet", trigger: 2, alert: null,
+    players: [["Artturi Lehkonen", "", 8477476], ["Auston Matthews", "", 8479318], ["Alex Tuch", "", 8477949], ["Sam Reinhart", "", 8477933], ["Tim Stützle", "", 8482116], ["Jake Guentzel", "", 8477404]] },
+  { id: "t4", name: "Tier 4", note: "Watching, alert at gap 7", mode: "watch", trigger: 7, alert: 7,
+    players: [["Jimmy Snuggerud", "", 8483516], ["Adrian Kempe", "", 8477960], ["Nikita Kucherov", "", 8476453], ["Beckett Sennecke", "", 8484762], ["Artemi Panarin", "", 8478550], ["Mikko Rantanen", "", 8478420], ["Steven Stamkos", "", 8474564], ["Brady Tkachuk", "", 8480801], ["Alex DeBrincat", "", 8479337], ["Nick Suzuki", "", 8480018], ["Andrei Svechnikov", "", 8480830], ["Logan Cooley", "", 8483431], ["Filip Forsberg", "", 8476887], ["Bo Horvat", "", 8477500], ["Jack Quinn", "", 8482097], ["Alex Laferriere", "", 8482155], ["Nico Hischier", "", 8480002], ["Timo Meier", "", 8478414], ["Cole Caufield", "", 8481540], ["David Pastrnak", "", 8477956], ["Lucas Raymond", "", 8482078], ["Jack Eichel", "", 8478403], ["Will Smith", "", 8484227], ["Martin Necas", "", 8480039], ["Mark Stone", "", 8475913], ["Boone Jenner", "", 8476432], ["Vasily Podkolzin", "", 8481617]] },
+  { id: "t5", name: "Tier 5", note: "Watching, alert at gap 7", mode: "watch", trigger: 7, alert: 7,
+    players: [["Alexis Lafrenière", "", 8482109], ["Carter Verhaeghe", "", 8477409], ["Joel Eriksson Ek", "", 8478493], ["Jackson Blake", "", 8482809], ["Nick Schmaltz", "", 8477951], ["Brock Nelson", "", 8475754], ["Victor Olofsson", "", 8478109], ["Dylan Guenther", "", 8482699], ["Shane Pinto", "", 8481596], ["Mika Zibanejad", "", 8476459], ["Mark Scheifele", "", 8476460], ["Adam Fantilli", "", 8484166], ["Frank Nazar", "", 8483493], ["Pavel Dorofeyev", "", 8481604], ["Zach Benson", "", 8484145], ["Drake Batherson", "", 8480208], ["Jordan Eberle", "", 8474586], ["Logan Stankoven", "", 8482702], ["Roman Kantserov", "", 8484390], ["Connor Brown", "", 8477015], ["Ryan Leonard", "", 8484186], ["Rickard Rakell", "", 8476483], ["Leo Carlsson", "", 8484153], ["Ivar Stenberg", "", 8486103], ["Evgeni Malkin", "", 8471215], ["William Nylander", "", 8477939], ["Sam Bennett", "", 8477935]] },
+  { id: "t6", name: "Tier 6", note: "Watching, alert at gap 7", mode: "watch", trigger: 7, alert: 7,
+    players: [["Joel Farabee", "", 8480797], ["Arseny Gritsyuk", "", 8481721], ["Elias Lindholm", "", 8477496], ["Dylan Holloway", "", 8482077], ["Seth Jarvis", "", 8482093], ["Matty Beniers", "", 8482665], ["Matvei Michkov", "", 8484387], ["Sidney Crosby", "", 8471675], ["Jack Roslovic", "", 8478458], ["JJ Peterka", "", 8482175], ["Quinton Byfield", "", 8482124], ["Ryan O'Reilly", "", 8475158], ["Morgan Geekie", "", 8479987], ["Tomas Hertl", "", 8476881], ["Matthew Knies", "", 8482720], ["Viktor Arvidsson", "", 8478042], ["William Karlsson", "", 8476448], ["Jake DeBrusk", "", 8478498], ["Blake Coleman", "", 8476399], ["Kevin Fiala", "", 8477942], ["Matthew Tkachuk", "", 8479314], ["Mitch Marner", "", 8478483], ["John Tavares", "", 8475166], ["Anton Lundell", "", 8482113], ["Dylan Cozens", "", 8481528], ["Simon Holmstrom", "", 8481601]] },
   { id: "dmen", name: "Top scoring defensemen", note: "Watching, alert at gap 7", mode: "watch", trigger: 7, alert: 7,
     players: [["Evan Bouchard"], ["Luke Hughes"], ["Lane Hutson"], ["Matthew Schaefer"], ["Devon Toews", "D"]] },
 ];
