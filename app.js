@@ -131,7 +131,7 @@ async function act(a, v, el) {
   switch (a) {
     case "go": S.view = v; S.confirmRm = false; S.addp = null; if (v === "dash") reload(); if (v === "community") { C.C.gid = null; C.C.form = null; run(() => C.load()); } return render();
     case "open": S.pid = +v; S.view = "player"; S.ptab = "ov"; S.chart = "this"; S.confirmRm = false; S.err = ""; return render();
-    case "add": S.view = "add"; S.addp = { q: "", results: null, picked: null, mode: "bet", trigger: 0, choice: "fresh", err: "", busy: false }; return render();
+    case "add": S.addp = null; startOnboard(true); return render();
     case "lists": startOnboard(true); return render();
     case "clear": return run(() => api.setInjured(+v, false));
     case "start": return run(() => api.updatePlayer(+v, { auto_bet: true, bailed: false }));
@@ -181,8 +181,8 @@ async function act(a, v, el) {
     case "obnext": S.ob.step = v; return render();
     case "preset": S.ob.preset = v; if (PRESETS[v]) S.ob.rules = { ...PRESETS[v] }; return render();
     case "obrules": return run(async () => { const r = S.ob.rules; r.base_bet = Math.max(1, r.base_bet || 5); r.max_bet = Math.max(r.base_bet, r.max_bet || 160); r.bail_after = Math.max(1, Math.min(12, r.bail_after || 5)); await api.updateProfile({ default_base: r.base_bet, default_mult: r.mult, default_max: r.max_bet, default_bail: r.bail_after, default_odds: r.odds || 120 }); S.ob.step = "players"; }, false);
-    case "oblist": { const l = LISTS.find((x) => x.id === v); l.players.forEach((pl) => { if (!S.ob.sel.some((s) => s.name === pl[0])) S.ob.sel.push({ name: pl[0], hint: pl[1], id: pl[2], base: l.base, mode: l.mode, trigger: l.mode === "watch" ? l.alert : l.trigger }); }); return render(true); }
-    case "obpick": { const r = S.ob.results.find((x) => x.id === +v); if (!S.ob.sel.some((s) => s.id === r.id || s.name === r.name)) S.ob.sel.push({ id: r.id, name: r.name, team: r.team, mode: "bet", trigger: 0 }); S.ob.q = ""; S.ob.results = null; return render(true); }
+    case "oblist": { const l = LISTS.find((x) => x.id === v); l.players.forEach((pl) => { if (!S.ob.sel.some((s) => s.name === pl[0]) && !D.roster.some((p) => p.player_id === pl[2] || p.name === pl[0])) S.ob.sel.push({ name: pl[0], hint: pl[1], id: pl[2], base: l.base, mode: l.mode, trigger: l.mode === "watch" ? l.alert : l.trigger }); }); return render(true); }
+    case "obpick": { const r = S.ob.results.find((x) => x.id === +v); if (!S.ob.sel.some((s) => s.id === r.id || s.name === r.name) && !D.roster.some((p) => p.player_id === r.id)) S.ob.sel.push({ id: r.id, name: r.name, team: r.team, mode: "bet", trigger: 0 }); S.ob.q = ""; S.ob.results = null; return render(true); }
     case "obdel": S.ob.sel.splice(+v, 1); return render(true);
     case "obmode": { const [i, m] = v.split(":"), x = S.ob.sel[+i]; x.mode = m; x.trigger = m === "watch" ? 7 : 0; return render(true); }
     case "obtrg": { const [i, dl] = v.split(":").map(Number), x = S.ob.sel[i]; x.trigger = Math.max(x.mode === "watch" ? 1 : 0, Math.min(30, x.trigger + dl)); return render(true); }
