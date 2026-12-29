@@ -181,7 +181,7 @@ async function act(a, v, el) {
     case "obnext": S.ob.step = v; return render();
     case "preset": S.ob.preset = v; if (PRESETS[v]) S.ob.rules = { ...PRESETS[v] }; return render();
     case "obrules": return run(async () => { const r = S.ob.rules; r.base_bet = Math.max(1, r.base_bet || 5); r.max_bet = Math.max(r.base_bet, r.max_bet || 160); r.bail_after = Math.max(1, Math.min(12, r.bail_after || 5)); await api.updateProfile({ default_base: r.base_bet, default_mult: r.mult, default_max: r.max_bet, default_bail: r.bail_after, default_odds: r.odds || 120 }); S.ob.step = "players"; }, false);
-    case "oblist": { const l = LISTS.find((x) => x.id === v); l.players.forEach((pl) => { if (!S.ob.sel.some((s) => s.name === pl[0])) S.ob.sel.push({ name: pl[0], hint: pl[1], id: pl[2], mode: l.mode, trigger: l.mode === "watch" ? l.alert : l.trigger }); }); return render(true); }
+    case "oblist": { const l = LISTS.find((x) => x.id === v); l.players.forEach((pl) => { if (!S.ob.sel.some((s) => s.name === pl[0])) S.ob.sel.push({ name: pl[0], hint: pl[1], id: pl[2], base: l.base, mode: l.mode, trigger: l.mode === "watch" ? l.alert : l.trigger }); }); return render(true); }
     case "obpick": { const r = S.ob.results.find((x) => x.id === +v); if (!S.ob.sel.some((s) => s.id === r.id || s.name === r.name)) S.ob.sel.push({ id: r.id, name: r.name, team: r.team, mode: "bet", trigger: 0 }); S.ob.q = ""; S.ob.results = null; return render(true); }
     case "obdel": S.ob.sel.splice(+v, 1); return render(true);
     case "obmode": { const [i, m] = v.split(":"), x = S.ob.sel[+i]; x.mode = m; x.trigger = m === "watch" ? 7 : 0; return render(true); }
@@ -231,7 +231,7 @@ async function obAdd() {
   const o = S.ob; o.busy = "Adding players..."; o.err = ""; render(true);
   try {
     for (const x of o.prep) {
-      const settings = { ...o.rules, auto_bet: x.mode === "bet", trigger_gap: x.mode === "bet" ? x.trigger : 0, alert_gap: x.mode === "watch" ? x.trigger : null };
+      const bb = x.base || o.rules.base_bet, settings = { ...o.rules, base_bet: bb, max_bet: Math.round(o.rules.max_bet * bb / o.rules.base_bet), auto_bet: x.mode === "bet", trigger_gap: x.mode === "bet" ? x.trigger : 0, alert_gap: x.mode === "watch" ? x.trigger : null };
       await api.addPlayer(x.id, settings, x.choice === "match" ? "match" : "fresh");
     }
     await finishOnboard();
