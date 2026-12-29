@@ -35,15 +35,22 @@ export async function signUp(email, password) {
 export async function signOut() { if (!demo) await sb.auth.signOut(); me = null; D = null; }
 
 // ---------- load ----------
+const DEMO_ODDS = {
+  "Connor McDavid": [{ book: "DK", price: 135 }, { book: "FD", price: 130 }, { book: "MGM", price: 125 }],
+  "Leon Draisaitl": [{ book: "FD", price: 160 }, { book: "DK", price: 150 }, { book: "MGM", price: 145 }],
+  "Kirill Kaprizov": [{ book: "MGM", price: 125 }, { book: "DK", price: 120 }, { book: "FD", price: 120 }],
+  "Cutter Gauthier": [{ book: "MGM", price: 105 }, { book: "FD", price: 100 }, { book: "DK", price: -105 }],
+};
 export async function loadAll() {
   if (demo) { if (!D) D = makeDemo(); return D; }
   const uid = me.id;
-  const [pr, ups, notes, bets, alerts] = await Promise.all([
+  const [pr, ups, notes, bets, alerts, odl] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).single(),
     sb.from("user_players").select("*, player:players(id,name,team,position)").order("sort_order"),
     sb.from("notes").select("*").order("created_at", { ascending: false }),
     sb.from("bets").select("*, game:games(game_date,start_utc,home,away,state)").order("id"),
     sb.from("alerts").select("*, player:players(name)").order("created_at", { ascending: false }).limit(100),
+    sb.from("odds_lines").select("player_id,book,price").eq("game_date", etDate(0)),
   ]);
   for (const r of [pr, ups, notes, bets, alerts]) if (r.error) throw new Error(r.error.message);
   const ids = ups.data.map((u) => u.player_id);
@@ -53,6 +60,7 @@ export async function loadAll() {
   const roster = ups.data.map((u, i) => ({
     ...u, name: u.player?.name || "Player", team: u.player?.team || "", pos: u.player?.position || "",
     games: (pgs[i].data || []).filter((r) => r.game).map((r) => ({ gid: r.game.id, date: r.game.game_date, start: r.game.start_utc, home: r.game.home, away: r.game.away, goals: r.goals ?? 0, played: r.played !== false })),
+    odds_lines: (odl.data || []).filter((o) => o.player_id === u.player_id).map((o) => ({ book: o.book, price: o.price })),
     notes: notes.data.filter((n) => n.player_id === u.player_id),
     bets: bets.data.filter((b) => b.player_id === u.player_id && b.game).map((b) => ({ ...b, date: b.game.game_date, start: b.game.start_utc, home: b.game.home, away: b.game.away, state: b.game.state })),
   }));
@@ -116,6 +124,16 @@ export async function setSkip(pid, betId, skipped) {
 export async function setBetAmount(pid, betId, amount) {
   const b = byPid(pid).bets.find((x) => x.id === betId); b.amount = amount;
   if (!demo) await srv(sb.from("bets").update({ amount }).eq("id", betId));
+}
+export async function placeBet(pid, betId, odds, book, edited) {
+  const b = byPid(pid).bets.find((x) => x.id === betId);
+  if (!demo) await srv(sb.rpc("set_bet_odds", { p_bet: betId, p_odds: odds, p_book: book, p_edited: !!edited, p_locked: true }));
+  Object.assign(b, { odds, odds_book: book, odds_edited: !!edited, odds_locked: true });
+}
+export async function unplaceBet(pid, betId) {
+  const p = byPid(pid), b = p.bets.find((x) => x.id === betId);
+  if (!demo) await srv(sb.rpc("set_bet_odds", { p_bet: betId, p_odds: null, p_book: null, p_edited: false, p_locked: false }));
+  Object.assign(b, { odds: p.odds, odds_book: null, odds_edited: false, odds_locked: false });
 }
 export const setOverride = (pid, amount) => updatePlayer(pid, { override_bet: amount });
 
@@ -262,7 +280,7 @@ function makeDemo() {
     user: me,
     profile: { id: "demo", display_name: "demo", age_confirmed: true, default_base: 5, default_mult: 2, default_max: 160, default_bail: 5, default_odds: 120, push_on: true, quiet_on: true, quiet_start: "22:00", quiet_end: "07:00", quiet_urgent: true, digest_on: false, digest_time: "08:00",
       alert_prefs: { gap: [true, true], live: [true, false], max: [true, true], bail: [true, true], line: [true, false], comm: [false, false] } },
-    roster, games,
+    roster: roster.map((p) => ({ ...p, odds_lines: DEMO_ODDS[p.name] || [] })), games,
     alerts: [
       { id: 1, type: "line", pid: nm("Tage Thompson"), name: "Tage Thompson", title: "Tage Thompson is in tonight's lineup", body: "He has an active injury note. Bets stay paused until you clear him.", read: false, done_note: null, created_at: iso(30) },
       { id: 2, type: "max", pid: nm("Kirill Kaprizov"), name: "Kirill Kaprizov", title: "Kirill Kaprizov hit the max bet of $160", body: "Auto-escalation is paused. The bet holds at max until he scores.", read: false, done_note: null, created_at: iso(200) },
